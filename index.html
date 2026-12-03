@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14532d">
+<title>Smart Shopping Calculator | BIDYUTSCREATIONS</title>
+<style>
+:root{--green:#166534;--green2:#15803d;--ink:#17211b;--muted:#647067;--line:#e3eae5;--bg:#f4f8f5;--white:#fff;--soft:#eaf5ed;--orange:#f59e0b;--shadow:0 12px 35px rgba(20,60,35,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(130deg,#14532d,#15803d);color:#fff;padding:28px 18px 58px}
+.top{max-width:1080px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand{font-weight:900;letter-spacing:1.2px;font-size:14px}.tag{font-size:11px;opacity:.8;margin-top:3px}
+select,button,input{font:inherit}header select{background:#ffffff1c;color:#fff;border:1px solid #ffffff55;border-radius:10px;padding:10px 12px}header option{color:#111}
+.hero{max-width:1080px;margin:32px auto 0}.hero h1{font-size:clamp(28px,5vw,43px);line-height:1.1;margin:0 0 10px}.hero p{max-width:650px;margin:0;color:#e2f3e6;font-size:15px;line-height:1.6}
+main{max-width:1080px;margin:-32px auto 40px;padding:0 16px;position:relative}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;background:#fff;padding:10px;border-radius:17px;box-shadow:var(--shadow);margin-bottom:18px}
+.tab{border:0;background:transparent;padding:13px 8px;border-radius:11px;color:#526057;font-weight:750;cursor:pointer;font-size:13px}.tab.active{background:var(--soft);color:var(--green)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:var(--shadow);display:none}.panel.active{display:block}
+.panel h2{margin:0 0 6px;font-size:22px}.sub{margin:0 0 22px;color:var(--muted);font-size:14px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:750;color:#34443a}
+input,select.unit{width:100%;border:1px solid #d8e2da;border-radius:11px;padding:13px 12px;background:#fff;color:var(--ink);outline:none;min-width:0}
+input:focus,select:focus{border-color:#24934d;box-shadow:0 0 0 3px #15803d18}
+.inputrow{display:grid;grid-template-columns:1fr 120px;gap:8px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{border:0;border-radius:11px;padding:12px 18px;font-weight:800;cursor:pointer}.primary{background:var(--green);color:#fff}.secondary{background:var(--soft);color:var(--green)}.ghost{background:#f1f4f2;color:#45534a}
+.result{margin-top:20px;background:linear-gradient(135deg,#eff9f1,#f7fbf8);border:1px solid #d8ecdd;border-radius:14px;padding:18px;display:none}.result.show{display:block}.result small{color:#52665a;font-weight:700}.amount{font-size:clamp(28px,5vw,38px);font-weight:900;color:var(--green);margin-top:4px}.hint{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.5}
+.tablewrap{overflow-x:auto;margin-top:18px}table{width:100%;border-collapse:collapse;min-width:500px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:#5b6b60;background:#f7faf8}
+.remove{border:0;background:#fff0f0;color:#b42318;border-radius:8px;padding:6px 9px;cursor:pointer}
+.totalbar{display:flex;justify-content:space-between;align-items:center;gap:15px;background:#eff8f1;padding:16px;border-radius:12px;margin-top:16px;font-weight:800}.totalbar strong{font-size:24px;color:var(--green)}
+footer{text-align:center;color:#748078;font-size:12px;padding:8px 16px 30px}footer strong{color:var(--green);letter-spacing:.7px}
+@media(max-width:650px){.tabs{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.inputrow{grid-template-columns:1fr 105px}.top{align-items:flex-start}.hero{margin-top:25px}.tab{font-size:12px;padding:12px 5px}}
+@media print{header,.tabs,.actions,footer,.remove{display:none!important}body{background:#fff}main{margin:0;max-width:none;padding:0}.panel{display:none!important}.panel.active{display:block!important;box-shadow:none;border:0}.result{display:block!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><div class="brand">BIDYUTSCREATIONS</div><div class="tag">Create • Inspire • Grow</div></div>
+    <select id="language" aria-label="Choose language">
+      <option value="en">English</option><option value="as">অসমীয়া</option><option value="hi">हिन्दी</option>
+    </select>
+  </div>
+  <div class="hero">
+    <h1 data-i18n="title">Smart Shopping Calculator</h1>
+    <p data-i18n="intro">Calculate prices, plan your budget, compare products and keep track of your shopping bill — quickly and easily.</p>
+  </div>
+</header>
+<main>
+  <nav class="tabs" aria-label="Calculator modes">
+    <button class="tab active" data-tab="price" data-i18n="tab1">Price by Quantity</button>
+    <button class="tab" data-tab="budget" data-i18n="tab2">Quantity by Budget</button>
+    <button class="tab" data-tab="compare" data-i18n="tab3">Compare Prices</button>
+    <button class="tab" data-tab="bill" data-i18n="tab4">Shopping Bill</button>
+  </nav>
+
+  <section class="panel active" id="price">
+    <h2 data-i18n="priceTitle">Calculate price from quantity</h2>
+    <p class="sub" data-i18n="priceSub">Enter the price for one kilogram, litre or piece, then enter how much you want to buy.</p>
+    <div class="grid">
+      <div class="field"><label data-i18n="unitPrice">Price per unit (₹)</label><input id="pRate" type="number" min="0" step="any" placeholder="e.g. 80"></div>
+      <div class="field"><label data-i18n="baseUnit">Price unit</label><select class="unit" id="pBase"><option value="kg">Per kg</option><option value="l">Per litre</option><option value="piece">Per piece</option></select></div>
+      <div class="field"><label data-i18n="quantity">Quantity you want</label><input id="pQty" type="number" min="0" step="any" placeholder="e.g. 250"></div>
+      <div class="field"><label data-i18n="quantityUnit">Quantity unit</label><select class="unit" id="pQtyUnit"><option value="g">Grams</option><option value="kg">Kilograms</option><option value="ml">Millilitres</option><option value="l">Litres</option><option value="piece">Pieces</option></select></div>
+    </div>
+    <div class="actions"><button class="btn primary" id="calcPrice" data-i18n="calculate">Calculate</button><button class="btn ghost" data-reset="price" data-i18n="clear">Clear</button></div>
+    <div class="result" id="priceResult" aria-live="polite"><small data-i18n="totalPrice">Total price</small><div class="amount" id="priceAmount">₹0.00</div><div class="hint" id="priceHint"></div></div>
+  </section>
+
+  <section class="panel" id="budget">
+    <h2 data-i18n="budgetTitle">Find quantity from your budget</h2>
+    <p class="sub" data-i18n="budgetSub">Enter how much money you have and the price per kilogram, litre or piece.</p>
+    <div class="grid">
+      <div class="field"><label data-i18n="budgetAmount">Your budget (₹)</label><input id="bMoney" type="number" min="0" step="any" placeholder="e.g. 100"></div>
+      <div class="field"><label data-i18n="rate">Price per unit (₹)</label><input id="bRate" type="number" min="0" step="any" placeholder="e.g. 80"></div>
+      <div class="field"><label data-i18n="unitType">Unit type</label><select class="unit" id="bUnit"><option value="kg">Per kg</option><option value="l">Per litre</option><option value="piece">Per piece</option></select></div>
+    </div>
+    <div class="actions"><button class="btn primary" id="calcBudget" data-i18n="calculate">Calculate</button><button class="btn ghost" data-reset="budget" data-i18n="clear">Clear</button></div>
+    <div class="result" id="budgetResult" aria-live="polite"><small data-i18n="quantityYouCanBuy">Quantity you can buy</small><div class="amount" id="budgetAmount">0</div><div class="hint" id="budgetHint"></div></div>
+  </section>
+
+  <section class="panel" id="compare">
+    <h2 data-i18n="compareTitle">Compare product prices</h2>
+    <p class="sub" data-i18n="compareSub">Compare different pack sizes. The lower price per kilogram or litre is usually better value.</p>
+    <div class="grid">
+      <div class="field"><label data-i18n="productA">Product A name</label><input id="aName" placeholder="Product A"></div>
+      <div class="field"><label data-i18n="productB">Product B name</label><input id="cName" placeholder="Product B"></div>
+      <div class="field"><label data-i18n="priceA">Product A price (₹)</label><input id="aPrice" type="number" min="0" step="any" placeholder="e.g. 90"></div>
+      <div class="field"><label data-i18n="priceB">Product B price (₹)</label><input id="cPrice" type="number" min="0" step="any" placeholder="e.g. 160"></div>
+      <div class="field"><label data-i18n="packA">Product A quantity (g or ml)</label><input id="aQty" type="number" min="0" step="any" placeholder="e.g. 500"></div>
+      <div class="field"><label data-i18n="packB">Product B quantity (g or ml)</label><input id="cQty" type="number" min="0" step="any" placeholder="e.g. 1000"></div>
+      <div class="field full"><label data-i18n="compareType">Compare by</label><select class="unit" id="compareType"><option value="g">Weight (grams)</option><option value="ml">Volume (millilitres)</option></select></div>
+    </div>
+    <div class="actions"><button class="btn primary" id="calcCompare" data-i18n="compare">Compare</button><button class="btn ghost" data-reset="compare" data-i18n="clear">Clear</button></div>
+    <div class="result" id="compareResult" aria-live="polite"><small data-i18n="comparisonResult">Comparison result</small><div class="amount" id="compareAmount"></div><div class="hint" id="compareHint"></div></div>
+  </section>
+
+  <section class="panel" id="bill">
+    <h2 data-i18n="billTitle">Shopping bill calculator</h2>
+    <p class="sub" data-i18n="billSub">Add items to calculate your total shopping cost.</p>
+    <div class="grid">
+      <div class="field"><label data-i18n="itemName">Item name</label><input id="itemName" placeholder="e.g. Rice"></div>
+      <div class="field"><label data-i18n="itemPrice">Price per item (₹)</label><input id="itemPrice" type="number" min="0" step="any" placeholder="e.g. 60"></div>
+      <div class="field"><label data-i18n="itemQty">Quantity</label><input id="itemQty" type="number" min="0" step="any" placeholder="e.g. 2"></div>
+    </div>
+    <div class="actions"><button class="btn primary" id="addItem" data-i18n="addItem">Add item</button><button class="btn ghost" id="clearBill" data-i18n="clearBill">Clear bill</button><button class="btn secondary" id="printBill" data-i18n="print">Print / Save PDF</button></div>
+    <div class="tablewrap"><table><thead><tr><th data-i18n="item">Item</th><th data-i18n="unitPriceShort">Unit price</th><th data-i18n="qtyShort">Quantity</th><th data-i18n="subtotal">Subtotal</th><th></th></tr></thead><tbody id="billRows"></tbody></table></div>
+    <div class="totalbar"><span data-i18n="grandTotal">Grand total</span><strong id="grandTotal">₹0.00</strong></div>
+  </section>
+</main>
+<footer><strong>BIDYUTSCREATIONS</strong><br>Create • Inspire • Grow<br><span data-i18n="creator">Created by Bidyut Kalita</span></footer>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const money = n => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(n);
+const translations = {
+en:{title:"Smart Shopping Calculator",intro:"Calculate prices, plan your budget, compare products and keep track of your shopping bill — quickly and easily.",tab1:"Price by Quantity",tab2:"Quantity by Budget",tab3:"Compare Prices",tab4:"Shopping Bill",priceTitle:"Calculate price from quantity",priceSub:"Enter the price for one kilogram, litre or piece, then enter how much you want to buy.",unitPrice:"Price per unit (₹)",baseUnit:"Price unit",quantity:"Quantity you want",quantityUnit:"Quantity unit",calculate:"Calculate",clear:"Clear",totalPrice:"Total price",budgetTitle:"Find quantity from your budget",budgetSub:"Enter how much money you have and the price per kilogram, litre or piece.",budgetAmount:"Your budget (₹)",rate:"Price per unit (₹)",unitType:"Unit type",quantityYouCanBuy:"Quantity you can buy",compareTitle:"Compare product prices",compareSub:"Compare different pack sizes. The lower price per kilogram or litre is usually better value.",productA:"Product A name",productB:"Product B name",priceA:"Product A price (₹)",priceB:"Product B price (₹)",packA:"Product A quantity (g or ml)",packB:"Product B quantity (g or ml)",compareType:"Compare by",compare:"Compare",comparisonResult:"Comparison result",billTitle:"Shopping bill calculator",billSub:"Add items to calculate your total shopping cost.",itemName:"Item name",itemPrice:"Price per item (₹)",itemQty:"Quantity",addItem:"Add item",clearBill:"Clear bill",print:"Print / Save PDF",item:"Item",unitPriceShort:"Unit price",qtyShort:"Quantity",subtotal:"Subtotal",grandTotal:"Grand total",creator:"Created by Bidyut Kalita",invalid:"Please enter valid positive numbers in all required fields.",zero:"Values must be greater than zero.",same:"Both products have the same unit price.",better:" is better value.",saved:"Added to your bill.",empty:"No items added yet.",delete:"Remove",unitMismatch:"Please choose a compatible price unit and quantity unit.",budgetLeft:"Estimated quantity based on your budget.",perUnit:"per kg",perLitre:"per litre",pieces:"pieces"},
+as:{title:"স্মাৰ্ট বজাৰ কেলকুলেটৰ",intro:"বজাৰৰ মূল্য গণনা কৰক, বাজেট অনুসৰি পৰিমাণ জানক, সামগ্ৰীৰ দাম তুলনা কৰক আৰু বজাৰৰ মুঠ খৰচ হিচাপ কৰক।",tab1:"পৰিমাণ অনুসৰি দাম",tab2:"বাজেট অনুসৰি পৰিমাণ",tab3:"দাম তুলনা",tab4:"বজাৰৰ বিল",priceTitle:"পৰিমাণ অনুসৰি দাম গণনা",priceSub:"প্ৰতি কিলোগ্ৰাম, লিটাৰ বা টুকুৰাৰ দাম দিয়ক আৰু কিমান কিনিব বিচাৰে লিখক।",unitPrice:"প্ৰতি এককৰ দাম (₹)",baseUnit:"দামৰ একক",quantity:"ক্ৰয় কৰিব বিচৰা পৰিমাণ",quantityUnit:"পৰিমাণৰ একক",calculate:"গণনা কৰক",clear:"মচি পেলাওক",totalPrice:"মুঠ দাম",budgetTitle:"বাজেট অনুসৰি পৰিমাণ জানক",budgetSub:"আপোনাৰ হাতত থকা ধন আৰু প্ৰতি কিলোগ্ৰাম, লিটাৰ বা টুকুৰাৰ দাম দিয়ক।",budgetAmount:"আপোনাৰ বাজেট (₹)",rate:"প্ৰতি এককৰ দাম (₹)",unitType:"এককৰ প্ৰকাৰ",quantityYouCanBuy:"আপুনি কিনিব পৰা পৰিমাণ",compareTitle:"সামগ্ৰীৰ দাম তুলনা কৰক",compareSub:"বিভিন্ন পেকেটৰ পৰিমাণ আৰু দাম তুলনা কৰি কোনটো অধিক লাভজনক জানক।",productA:"সামগ্ৰী A-ৰ নাম",productB:"সামগ্ৰী B-ৰ নাম",priceA:"সামগ্ৰী A-ৰ দাম (₹)",priceB:"সামগ্ৰী B-ৰ দাম (₹)",packA:"সামগ্ৰী A-ৰ পৰিমাণ (গ্ৰাম বা মিলিলিটাৰ)",packB:"সামগ্ৰী B-ৰ পৰিমাণ (গ্ৰাম বা মিলিলিটাৰ)",compareType:"তুলনাৰ প্ৰকাৰ",compare:"তুলনা কৰক",comparisonResult:"তুলনাৰ ফলাফল",billTitle:"বজাৰৰ বিল কেলকুলেটৰ",billSub:"বজাৰৰ সামগ্ৰী যোগ কৰি মুঠ খৰচ গণনা কৰক।",itemName:"সামগ্ৰীৰ নাম",itemPrice:"প্ৰতি সামগ্ৰীৰ দাম (₹)",itemQty:"পৰিমাণ",addItem:"সামগ্ৰী যোগ কৰক",clearBill:"বিল মচক",print:"প্ৰিণ্ট / PDF সংৰক্ষণ",item:"সামগ্ৰী",unitPriceShort:"এককৰ দাম",qtyShort:"পৰিমাণ",subtotal:"উপ-মুঠ",grandTotal:"সৰ্বমুঠ",creator:"নিৰ্মাণ: বিদ্যুৎ কলিতা",invalid:"অনুগ্ৰহ কৰি সকলো প্ৰয়োজনীয় স্থানত শুদ্ধ ধনাত্মক সংখ্যা দিয়ক।",zero:"মান শূন্যতকৈ বেছি হ'ব লাগিব।",same:"দুয়োটা সামগ্ৰীৰ একক দাম একে।",better:" অধিক লাভজনক।",saved:"বিলত যোগ কৰা হ'ল।",empty:"এতিয়াও কোনো সামগ্ৰী যোগ কৰা হোৱা নাই।",delete:"আঁতৰাওক",unitMismatch:"দামৰ একক আৰু পৰিমাণৰ একক মিলাই লওক।",budgetLeft:"আপোনাৰ বাজেট অনুসৰি আনুমানিক পৰিমাণ।",perUnit:"প্ৰতি কিলোগ্ৰাম",perLitre:"প্ৰতি লিটাৰ",pieces:"টা"},
+hi:{title:"स्मार्ट शॉपिंग कैलकुलेटर",intro:"कीमत निकालें, बजट के अनुसार मात्रा जानें, उत्पादों की तुलना करें और खरीदारी का कुल बिल जोड़ें।",tab1:"मात्रा के अनुसार कीमत",tab2:"बजट के अनुसार मात्रा",tab3:"कीमत की तुलना",tab4:"शॉपिंग बिल",priceTitle:"मात्रा के अनुसार कीमत निकालें",priceSub:"प्रति किलोग्राम, लीटर या पीस की कीमत और खरीदने की मात्रा दर्ज करें।",unitPrice:"प्रति यूनिट कीमत (₹)",baseUnit:"कीमत की यूनिट",quantity:"आप कितनी मात्रा चाहते हैं",quantityUnit:"मात्रा की यूनिट",calculate:"गणना करें",clear:"साफ़ करें",totalPrice:"कुल कीमत",budgetTitle:"बजट के अनुसार मात्रा जानें",budgetSub:"अपना बजट और प्रति किलोग्राम, लीटर या पीस की कीमत दर्ज करें।",budgetAmount:"आपका बजट (₹)",rate:"प्रति यूनिट कीमत (₹)",unitType:"यूनिट का प्रकार",quantityYouCanBuy:"आप इतनी मात्रा खरीद सकते हैं",compareTitle:"उत्पादों की कीमत की तुलना करें",compareSub:"अलग-अलग पैक के आकार की तुलना करके बेहतर मूल्य वाला उत्पाद जानें।",productA:"उत्पाद A का नाम",productB:"उत्पाद B का नाम",priceA:"उत्पाद A की कीमत (₹)",priceB:"उत्पाद B की कीमत (₹)",packA:"उत्पाद A की मात्रा (g या ml)",packB:"उत्पाद B की मात्रा (g या ml)",compareType:"तुलना का प्रकार",compare:"तुलना करें",comparisonResult:"तुलना का परिणाम",billTitle:"शॉपिंग बिल कैलकुलेटर",billSub:"कुल खरीदारी खर्च निकालने के लिए सामान जोड़ें।",itemName:"सामान का नाम",itemPrice:"प्रति सामान कीमत (₹)",itemQty:"मात्रा",addItem:"सामान जोड़ें",clearBill:"बिल साफ़ करें",print:"प्रिंट / PDF सेव करें",item:"सामान",unitPriceShort:"यूनिट कीमत",qtyShort:"मात्रा",subtotal:"उप-योग",grandTotal:"कुल योग",creator:"निर्माता: बिद्युत कलिता",invalid:"कृपया सभी आवश्यक स्थानों में सही धनात्मक संख्या दर्ज करें।",zero:"मान शून्य से अधिक होना चाहिए।",same:"दोनों उत्पादों की प्रति यूनिट कीमत समान है।",better:" बेहतर मूल्य देता है।",saved:"बिल में जोड़ दिया गया।",empty:"अभी कोई सामान नहीं जोड़ा गया है।",delete:"हटाएँ",unitMismatch:"कीमत और मात्रा की यूनिट मेल खानी चाहिए।",budgetLeft:"आपके बजट के अनुसार अनुमानित मात्रा।",perUnit:"प्रति किलोग्राम",perLitre:"प्रति लीटर",pieces:"पीस"}
+};
+let lang="en", bill=[];
+function tr(k){return translations[lang][k]||translations.en[k]||k}
+function val(id){return Number($(id).value)}
+function validPositive(...nums){return nums.every(n=>Number.isFinite(n)&&n>0)}
+function show(id){$(id).classList.add("show")}
+function hide(id){$(id).classList.remove("show")}
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));
+ document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===btn.dataset.tab));
+}));
+$("language").addEventListener("change",e=>{lang=e.target.value;document.documentElement.lang=lang;document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=tr(el.dataset.i18n));renderBill()});
+$("calcPrice").addEventListener("click",()=>{
+ const rate=val("pRate"),qty=val("pQty"),base=$("pBase").value,u=$("pQtyUnit").value;
+ if(!validPositive(rate,qty)){alert(tr("invalid"));return}
+ let factor=0;
+ if(base==="kg"&&u==="g")factor=qty/1000;
+ else if(base==="kg"&&u==="kg")factor=qty;
+ else if(base==="l"&&u==="ml")factor=qty/1000;
+ else if(base==="l"&&u==="l")factor=qty;
+ else if(base==="piece"&&u==="piece")factor=qty;
+ else{alert(tr("unitMismatch"));return}
+ const total=rate*factor;$("priceAmount").textContent=money(total);
+ $("priceHint").textContent=`${qty} ${u} × ${money(rate)} ${base==="kg"?tr("perUnit"):base==="l"?tr("perLitre"):"per piece"}`;
+ show("priceResult");
+});
+$("calcBudget").addEventListener("click",()=>{
+ const budget=val("bMoney"),rate=val("bRate"),unit=$("bUnit").value;
+ if(!validPositive(budget,rate)){alert(tr("invalid"));return}
+ const amount=budget/rate;
+ $("budgetAmount").textContent=unit==="piece"?`${amount.toFixed(2)} ${tr("pieces")}`:unit==="kg"?`${amount.toFixed(3)} kg (${(amount*1000).toFixed(0)} g)`:`${amount.toFixed(3)} L (${(amount*1000).toFixed(0)} ml)`;
+ $("budgetHint").textContent=`${money(budget)} ÷ ${money(rate)} ${unit==="kg"?tr("perUnit"):unit==="l"?tr("perLitre"):"per piece"} · ${tr("budgetLeft")}`;
+ show("budgetResult");
+});
+$("calcCompare").addEventListener("click",()=>{
+ const ap=val("aPrice"),bp=val("cPrice"),aq=val("aQty"),bq=val("cQty");
+ if(!validPositive(ap,bp,aq,bq)){alert(tr("invalid"));return}
+ const ua=ap/(aq/1000),ub=bp/(bq/1000),nameA=$("aName").value.trim()||"Product A",nameB=$("cName").value.trim()||"Product B";
+ const unit=$("compareType").value==="g"?"kg":"L";
+ let msg=tr("same");
+ if(Math.abs(ua-ub)>0.000001)msg=(ua<ub?nameA:nameB)+tr("better");
+ $("compareAmount").textContent=msg;
+ $("compareHint").textContent=`${nameA}: ${money(ua)} / ${unit} · ${nameB}: ${money(ub)} / ${unit}`;
+ show("compareResult");
+});
+function renderBill(){
+ const body=$("billRows");body.innerHTML="";
+ if(!bill.length){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent=tr("empty");cell.style.color="#748078";row.appendChild(cell);body.appendChild(row)}
+ bill.forEach((item,i)=>{
+  const row=document.createElement("tr");
+  [item.name,money(item.price),item.qty,money(item.price*item.qty)].forEach(text=>{const td=document.createElement("td");td.textContent=text;row.appendChild(td)});
+  const td=document.createElement("td"),button=document.createElement("button");button.className="remove";button.textContent=tr("delete");button.addEventListener("click",()=>{bill.splice(i,1);renderBill()});td.appendChild(button);row.appendChild(td);body.appendChild(row);
+ });
+ $("grandTotal").textContent=money(bill.reduce((sum,x)=>sum+x.price*x.qty,0));
+}
+$("addItem").addEventListener("click",()=>{
+ const name=$("itemName").value.trim(),price=val("itemPrice"),qty=val("itemQty");
+ if(!name||!validPositive(price,qty)){alert(tr("invalid"));return}
+ bill.push({name,price,qty});$("itemName").value="";$("itemPrice").value="";$("itemQty").value="";renderBill();
+});
+$("clearBill").addEventListener("click",()=>{if(confirm(lang==="as"?"সঁচাকৈয়ে সম্পূৰ্ণ বিল মচিব বিচাৰেনে?":lang==="hi"?"क्या आप पूरा बिल साफ़ करना चाहते हैं?":"Clear the entire bill?")){bill=[];renderBill()}});
+$("printBill").addEventListener("click",()=>window.print());
+document.querySelectorAll("[data-reset]").forEach(btn=>btn.addEventListener("click",()=>{
+ const panel=$(btn.dataset.reset);panel.querySelectorAll("input").forEach(input=>input.value="");panel.querySelectorAll(".result").forEach(r=>r.classList.remove("show"));
+}));
+renderBill();
+})();
+</script>
+</body>
+</html>
